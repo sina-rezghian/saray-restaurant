@@ -268,3 +268,52 @@ LOGGING = {
         'django.security.DisallowedHost': {'handlers': [], 'propagate': False},
     },
 }
+
+
+# Vercel portfolio deployment: use a separate PostgreSQL database, not the
+# repository's local SQLite file. Local development remains unchanged.
+ON_VERCEL = env_bool('VERCEL', False)
+PORTFOLIO_DEMO = env_bool('SARAY_PORTFOLIO_DEMO', ON_VERCEL)
+DATABASE_URL = env('DATABASE_URL') or env('POSTGRES_URL')
+if DATABASE_URL:
+    import dj_database_url
+    DATABASES['default'] = dj_database_url.parse(
+        DATABASE_URL, conn_max_age=0, conn_health_checks=True,
+    )
+    if DATABASES['default']['ENGINE'] != 'django.db.backends.postgresql':
+        raise ImproperlyConfigured('DATABASE_URL must point to PostgreSQL.')
+elif ON_VERCEL:
+    raise ImproperlyConfigured('Connect a separate PostgreSQL database and set DATABASE_URL.')
+
+if ON_VERCEL:
+    if DEBUG or SECRET_KEY == _DEV_SECRET_KEY:
+        raise ImproperlyConfigured('Set DJANGO_DEBUG=0 and a private DJANGO_SECRET_KEY on Vercel.')
+    for host in (env('VERCEL_URL'), env('VERCEL_PROJECT_PRODUCTION_URL'), env('VERCEL_BRANCH_URL')):
+        if host:
+            ALLOWED_HOSTS.append(host)
+            CSRF_TRUSTED_ORIGINS.append(f'https://{host}')
+    SERVE_MEDIA = False
+
+
+class PortfolioDemoMiddleware:
+    """Public showcase only: no real bookings, admin mutations or indexing."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        from django.http import HttpResponseForbidden
+        if request.method not in ('GET', 'HEAD', 'OPTIONS'):
+            response = HttpResponseForbidden('Portfolio demo: submissions are disabled.')
+        elif request.path.startswith(('/admin/', '/studio/')):
+            response = HttpResponseForbidden('Management access is disabled in this public demo.')
+        else:
+            response = self.get_response(request)
+        response['X-Robots-Tag'] = 'noindex, nofollow'
+        return response
+
+
+if PORTFOLIO_DEMO:
+    MIDDLEWARE.insert(0, 'saray_restaurant.settings.PortfolioDemoMiddleware')
+    RESERVATION_NOTIFY_EMAIL = ''
+    EMAIL_BACKEND = 'django.core.mail.backends.dummy.EmailBackend'
