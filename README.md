@@ -18,6 +18,7 @@ Jalali calendar support, and locally hosted frontend assets.
 ![Playwright](https://img.shields.io/badge/Playwright-Testing-2EAD33?style=for-the-badge)
 ![RTL](https://img.shields.io/badge/Localization-Persian_RTL-C5A059?style=for-the-badge)
 
+[**Live showcase**](https://saray-restaurant-demo.vercel.app/) ·
 [Overview](#overview) ·
 [Features](#key-features) ·
 [Architecture](#system-architecture) ·
@@ -29,6 +30,14 @@ Jalali calendar support, and locally hosted frontend assets.
 ---
 
 </div>
+
+## Live portfolio showcase
+
+[**Explore Saray on Vercel**](https://saray-restaurant-demo.vercel.app/) · [Original team repository](https://github.com/AmirHossein143/saray-restaurant)
+
+This fork adapts the collaborative Django application for a **read-only public portfolio demo** on Vercel with a separate PostgreSQL database. Browse the responsive Persian site, menu, search, filters and reservation interface. Actual booking submissions, admin and Data Studio access, email notifications and uploads are intentionally disabled in the demo; these features belong to the full application described below. The demo must not be used to make real restaurant reservations.
+
+Local development continues to use SQLite by default. When connected to a PostgreSQL database, settings read `DATABASE_URL` (or `POSTGRES_URL`); the Vercel deployment requires a PostgreSQL connection and production-safe Django settings.
 
 ## Overview
 
@@ -83,7 +92,7 @@ input validation, and application deployment.
 |---|---|
 | Backend | Python, Django |
 | Frontend | HTML, CSS, JavaScript, Django Templates |
-| Database | SQLite, Django ORM |
+| Database | SQLite (local), PostgreSQL (demo), Django ORM |
 | Image Processing | Pillow, WebP |
 | Localization | Django i18n, Persian RTL, Jalali Calendar |
 | Authentication | Django Authentication and Sessions |
@@ -656,7 +665,9 @@ configuration and WSGI deployment.
 | `DJANGO_SECRET_KEY` | Required production secret |
 | `DJANGO_ALLOWED_HOSTS` | Allowed domain names |
 | `DJANGO_CSRF_TRUSTED_ORIGINS` | Trusted HTTPS origins |
-| `DJANGO_SQLITE_PATH` | Optional database location |
+| `DJANGO_SQLITE_PATH` | Optional local SQLite database location |
+| `DATABASE_URL` / `POSTGRES_URL` | Separate PostgreSQL connection for cloud deployment |
+| `SARAY_PORTFOLIO_DEMO` | Read-only showcase mode; defaults to enabled on Vercel |
 | `DJANGO_ADMIN_USER` | Optional administrator username |
 | `DJANGO_ADMIN_PASSWORD` | Optional administrator password |
 | `DJANGO_SECURE_SSL_REDIRECT` | HTTPS redirection |
@@ -782,7 +793,7 @@ external font, script, and icon delivery services.
 
 Potential enhancements for future development:
 
-- [ ] PostgreSQL production database support
+- [x] PostgreSQL configuration for the portfolio deployment
 - [ ] Redis-backed shared caching
 - [ ] Docker-based deployment
 - [ ] Automated CI testing with GitHub Actions
@@ -792,7 +803,7 @@ Potential enhancements for future development:
 - [ ] Performance and load testing
 - [ ] Expanded security testing
 - [ ] Restaurant analytics dashboard
-- [ ] Public demonstration environment
+- [x] Read-only public demonstration environment
 - [ ] Additional accessibility testing
 
 These items represent proposed improvements rather than
